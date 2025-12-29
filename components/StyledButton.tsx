@@ -15,7 +15,7 @@ type StyledButtonProps = TouchableOpacityProps & {
   label?: string;
   icon?: React.ComponentProps<typeof Ionicons>["name"];
   size?: "default" | "small" | "large";
-  variant?: "primary" | "delete";
+  variant?: "primary" | "delete" | "secondary";
 };
 
 const StyledButton: React.FC<StyledButtonProps> = ({
@@ -26,20 +26,27 @@ const StyledButton: React.FC<StyledButtonProps> = ({
   disabled,
   ...props
 }) => {
+  const textVariant = (() => {
+    if (size === "large") return "heading";
+    return "small";
+  })();
+
   return (
     <TouchableOpacity
       style={[
         styles.base,
         // Sizes
-        size === "small" && styles.small,
+        size === "small" ? styles.small : null,
+        size === "large" ? styles.large : null,
         // Variants
         variant === "delete" ? styles.delete : null,
+        variant === "secondary" ? styles.secondary : null,
         disabled ? styles.disabled : null,
       ]}
       {...props}
       disabled={disabled}
     >
-      {label && <StyledText>{label}</StyledText>}
+      {label && <StyledText variant={textVariant}>{label}</StyledText>}
       {icon && (
         <Ionicons name={icon} size={14} color={COLORS.PRIMARY_TEXT}></Ionicons>
       )}
@@ -65,9 +72,15 @@ const styles = StyleSheet.create({
   // Sizes
   small: {
     paddingHorizontal: 12,
-    paddingVertical: 12,
+  },
+  large: {
+    paddingHorizontal: 30,
   },
   // Colors
+  secondary: {
+    backgroundColor: COLORS.SECONDARY_BACKGROUND,
+    borderColor: COLORS.PRIMARY_ACTIVE_BUTTOM,
+  },
   delete: {
     backgroundColor: COLORS.PRIMARY_RED,
   },

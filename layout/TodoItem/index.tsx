@@ -2,18 +2,46 @@ import StyledButton from "@/components/StyledButton";
 import StyledCheckbox from "@/components/StyledCheckbox";
 import StyledText from "@/components/StyledText";
 import { COLORS } from "@/constants/ui";
-import { StyleSheet, View } from "react-native";
+import { Todo } from "@/types/todo";
+import { useState } from "react";
+import { StyleSheet, Vibration, View } from "react-native";
+import DeleteTodoModal from "../Modals/DeleteTodoModal";
+import EditTodoModal from "../Modals/EditTodoModal";
 
-type TodoItemProps = {
-  title: string;
-  isCompleted: boolean;
+type TodoItemProps = Todo & {
+  onCheck: (id: Todo["id"]) => void;
+  onDelete: (id: Todo["id"]) => void;
+  onUpdateTitle: (id: Todo["id"], title: Todo["title"]) => void;
 };
 
-const TodoItem: React.FC<TodoItemProps> = ({ title, isCompleted }) => {
+const TodoItem: React.FC<TodoItemProps> = ({
+  id,
+  title,
+  isCompleted,
+  onCheck,
+  onDelete,
+  onUpdateTitle,
+}) => {
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+  const onConfirmDelete = () => {
+    onDelete(id);
+    Vibration.vibrate(50);
+  };
+
+  const onPressCheck = () => {
+    onCheck(id);
+  };
+
+  const onPressDelete = () => {
+    setIsDeleteModalOpen(true);
+  };
+
   return (
     <View style={[styles.container]}>
       <View style={styles.checkTitleContainer}>
-        <StyledCheckbox checked={isCompleted} onCheck={() => {}} />
+        <StyledCheckbox checked={isCompleted} onCheck={onPressCheck} />
         <StyledText
           style={[
             { textDecorationLine: isCompleted ? "line-through" : "none" },
@@ -23,8 +51,29 @@ const TodoItem: React.FC<TodoItemProps> = ({ title, isCompleted }) => {
         </StyledText>
       </View>
       <View style={styles.controlsContainers}>
-        <StyledButton icon="pencil" size="small" />
-        <StyledButton icon="trash" size="small" variant="delete" />
+        <StyledButton
+          icon="pencil"
+          size="small"
+          onPress={() => setIsEditModalOpen(true)}
+        />
+        <EditTodoModal
+          title={title}
+          isOpen={isEditModalOpen}
+          onClose={() => setIsEditModalOpen(false)}
+          onUpdate={(title) => onUpdateTitle(id, title)}
+        />
+        <StyledButton
+          icon="trash"
+          size="small"
+          variant="delete"
+          onPress={onPressDelete}
+        />
+        <DeleteTodoModal
+          isOpen={isDeleteModalOpen}
+          onClose={() => setIsDeleteModalOpen(false)}
+          // onDelete={() => onDelete(id)}
+          onDelete={onConfirmDelete}
+        />
       </View>
     </View>
   );
